@@ -2,6 +2,7 @@ from tkinter import *
 from tkinter import messagebox
 from random import randint, choice, shuffle
 import pyperclip
+import json
 
 # --------------------------- PASSWORD GENERATOR --------------------------- #
 
@@ -32,18 +33,37 @@ def save():
     website = website_entry.get()
     email = email_entry.get()
     password = pass_entry.get()
+    new_data = {
+        website:{
+            "Email": email,
+            "Password": password
+        }
+    }
 
     if len(website) == 0 or len(email) == 0 or len(password) == 0:
         messagebox.showwarning(title="Oops", message="Please don't leave any field empty")
     else:
-        is_ok = messagebox.askokcancel(title=f"{website}", message=f"Website: {website} \nEmail: {email} \nPassword: {password} \n\nIs it Okay?")
+        try:
+            with open("data.json", "r") as data_file:
+                # Reading old data
+                data = json.load(data_file)
 
-        if is_ok:
-            with open("data.txt", "a") as data:
-                data.write(f"{website} | {email} | {password} \n")
+        except FileNotFoundError:
+            with open("data.json", "w") as data_file:
+                json.dump(new_data, data_file, indent=4)
+        else:
+            # loading new data with old data
+            data.update(new_data)
+            # writing new data
+            with open("data.json", "w") as data_file:
+                json.dump(data, data_file, indent=4)
+        finally:
             website_entry.delete(0, "end")
             pass_entry.delete(0, "end")
 
+# ------------------------- Search Password --------------------- #
+
+def search():
 
 
 # --------------------------- UI SETUP --------------------------- #
@@ -74,8 +94,8 @@ pass_text.grid(row=4, column=1)
 
 #entry
 
-website_entry = Entry(width=40)
-website_entry.grid(row=2, column=2, columnspan=3)
+website_entry = Entry(width=24)
+website_entry.grid(row=2, column=2, columnspan=1)
 website_entry.focus()
 
 email_entry = Entry(width=40)
@@ -90,6 +110,9 @@ pass_entry.grid(row=4, column=2)
 
 generate_button = Button(text="Generate Password", width=12, command=generator)
 generate_button.grid(row=4, column=3)
+
+search_button = Button(text="Search", width=12)
+search_button.grid(row=2, column=3)
 
 add_button = Button(text="Add", width=38, command=save)
 add_button.grid(row=5, column=2, columnspan=2)
