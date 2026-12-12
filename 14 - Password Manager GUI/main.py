@@ -63,9 +63,18 @@ def save():
 
 # ------------------------- Search Password --------------------- #
 
-def search():
+def find_password():
+    with open("data.json", "r") as f:
+        find = json.load(f)
 
-
+    try:
+        finder = find[website_entry.get()]
+    except FileNotFoundError:
+        messagebox.showinfo(title="Error", message="No data file found")
+    except KeyError:
+        messagebox.showwarning(title="NOT FOUND", message="No such Website was found")
+    else:
+        messagebox.showinfo(title=website_entry, message=f"Your credentials are: \nEmail: {finder['Email']} \nPassword: {finder['Password']}")
 # --------------------------- UI SETUP --------------------------- #
 
 window = Tk()
@@ -111,7 +120,7 @@ pass_entry.grid(row=4, column=2)
 generate_button = Button(text="Generate Password", width=12, command=generator)
 generate_button.grid(row=4, column=3)
 
-search_button = Button(text="Search", width=12)
+search_button = Button(text="Search", width=12, command=find_password)
 search_button.grid(row=2, column=3)
 
 add_button = Button(text="Add", width=38, command=save)
